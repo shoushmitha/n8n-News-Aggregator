@@ -1,0 +1,178 @@
+{
+  "name": "My workflow 6",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        48
+      ],
+      "id": "d819d49a-daad-4e20-bb25-75762b8980e5",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": " https://newsapi.org/v2/everything?q=bitcoin&apiKey=37f0390a150c43d3b69d78aea5767589",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        80,
+        48
+      ],
+      "id": "24f185d9-ccdb-4331-a406-86a9061b9c72",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "articles",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        288,
+        48
+      ],
+      "id": "6fda80aa-c3cd-4337-9d56-8359eab517b3",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "maxItems": 10
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        496,
+        48
+      ],
+      "id": "22d7c5bc-09ad-4506-b09f-c1f76024c4fc",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "sendTo": "shoushgoud@gmail.com",
+        "subject": "Every Day News 6AM",
+        "message": "=<h1>New articles </h1> {{ $json.allArticles }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        48
+      ],
+      "id": "350ca7af-69f0-418e-9593-f5d580c4d66b",
+      "name": "Send a message",
+      "webhookId": "fa6cd239-5f39-424b-80a5-49287a7f5fdf",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "916ZsmyDWWtfMqmU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let allArticles = \"\";\n\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n\n  let article = `<h1>${item.json.title}</h1><br><p>${item.json.content}</p><br>`;\n  allArticles += article;\n}\n\n// Return as an array of items (VERY IMPORTANT)\nreturn [\n  {\n    json: {\n      allArticles: allArticles\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        48
+      ],
+      "id": "20b1ee54-d942-4c41-88ea-06000a131efa",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "63690bc8-9cf0-4d86-9d52-a2df14a249db",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9d1d6377836ab2f25fc5f9b14e9a7106507718b111b6f3a0ec9da0cb57a5dd7d"
+  },
+  "nodeGroups": [],
+  "id": "ntkmkIMMz6na4aEk",
+  "tags": []
+}
